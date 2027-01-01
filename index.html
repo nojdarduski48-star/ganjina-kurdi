@@ -966,53 +966,75 @@
     }
   });
 </script>
+<!-- 1. ئەڤ کۆدێ CSS بکە د ناڤ <style> دا (یان ڕێک بەری </body> ل گەل کۆدێن دی) -->
 <style>
-  .zikr-container {
-    max-width: 720px;
-    margin: 30px auto 20px;
-    padding: 18px 20px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(246, 196, 69, 0.35);
-    border-radius: 16px;
-    text-align: center;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  /* ژ بۆ کو بنێ پەڕەی نەکەڤیتە بن شریتا زکران */
+  body {
+    padding-bottom: 54px !important;
+  }
+
+  .zikr-ticker-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 44px;
+    /* ڕەنگێ کەسکێ تێر یێ هەمان بەرنامێ تە */
+    background: #14221a;
+    border-top: 1.5px solid #4e9a6b;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
     overflow: hidden;
+    z-index: 9999;
+    direction: ltr; /* دا ب دروستی ژ چەپێ بۆ راستێ بچیت */
   }
-  .zikr-label {
+
+  .zikr-track-wrapper {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .zikr-track {
     display: inline-block;
-    color: #f6c445;
-    font-size: 0.85rem;
-    background: rgba(246, 196, 69, 0.12);
-    border: 1px solid rgba(246, 196, 69, 0.3);
-    padding: 3px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-  }
-  .zikr-text {
-    color: #f3f7f5;
-    font-size: 1.25rem;
+    white-space: nowrap;
+    color: #dff5e6;
+    font-size: 1.02rem;
     font-weight: 700;
-    line-height: 1.8;
-    min-height: 45px;
-    transition: transform 0.6s ease, opacity 0.6s ease;
-    transform: translateX(0);
-    opacity: 1;
+    padding-right: 20px;
+    will-change: transform;
+    /* لڤین ژ چەپێ بۆ راستێ د ١٥ چرکەیان دا */
+    animation: slideLeftToRight 15s linear infinite;
+    direction: rtl;
   }
-  .zikr-exit-right {
-    transform: translateX(100%);
-    opacity: 0;
+
+  /* ئەگەر تبلێ خۆ یان ماوسی ل سەر راگری دێ راوەستیت */
+  .zikr-ticker-bar:hover .zikr-track {
+    animation-play-state: paused;
   }
-  .zikr-enter-left {
-    transform: translateX(-100%);
-    opacity: 0;
-    transition: none;
+
+  @keyframes slideLeftToRight {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100vw);
+    }
   }
 </style>
 
-<!-- 2. ئەڤ کۆدێ HTML بکە ل بنێ پەڕەی (بەری </body>) -->
-<div class="zikr-container">
-  <div class="zikr-label">زکرێ رۆژانە</div>
-  <div id="zikrText" class="zikr-text">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</div>
+<!-- 2. ئەڤ کۆدێ HTML بکە ل بنێ پەڕەی (د ناڤبەرا </script> و </body> دا) -->
+<div class="zikr-ticker-bar" aria-label="زکرێ رۆژانە">
+  <div class="zikr-track-wrapper">
+    <div id="zikrTrack" class="zikr-track">
+      سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ
+    </div>
+  </div>
 </div>
 
 <!-- 3. ئەڤ کۆدێ JavaScript بکە ڕێک ل ژێر کۆدێ HTML یێ ل سەری -->
@@ -1070,32 +1092,14 @@
     "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ"
   ];
 
-  let currentIndex = 0;
-  const zikrElement = document.getElementById("zikrText");
+  let currentZikrIndex = 0;
+  const trackEl = document.getElementById("zikrTrack");
 
-  function changeZikr() {
-    // زکرێ نوکە بەرەڤ لایێ راستێ دەردکەڤیت و دیارنامینیت
-    zikrElement.classList.add("zikr-exit-right");
-
-    setTimeout(() => {
-      currentIndex = (currentIndex + 1) % zikrs.length;
-      zikrElement.textContent = zikrs[currentIndex];
-      
-      // زکرێ نوی بێی لڤین ل لایێ چەپێ دێتە دانان
-      zikrElement.classList.remove("zikr-exit-right");
-      zikrElement.classList.add("zikr-enter-left");
-
-      // پاشی ب شێوەیەکێ نەرم ژ چەپێ بەرەڤ ناڤەڕاست و راستێ دهێت
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          zikrElement.classList.remove("zikr-enter-left");
-        });
-      });
-    }, 600);
-  }
-
-  // هەر ٣٠ چرکەیان (30000 میلی-چرکە) جارەکێ دهێتە گوهۆڕین
-  setInterval(changeZikr, 30000);
+  // هەر جارەکێ زکرەک ژ چەپێ دەردکەڤیت و دگەهیتە راستێ (پشتی ١٥ چرکەیان)، دێ زکرێ دی هێتە نیشاندان
+  trackEl.addEventListener("animationiteration", () => {
+    currentZikrIndex = (currentZikrIndex + 1) % zikrs.length;
+    trackEl.textContent = zikrs[currentZikrIndex];
+  });
 </script>
 </body>
 </html>
